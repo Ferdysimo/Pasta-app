@@ -31,10 +31,19 @@ function Test-PortOpen {
 }
 
 function Write-LocalEnv {
+    $jwtBytes = New-Object byte[] 32
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try {
+        $rng.GetBytes($jwtBytes)
+    } finally {
+        $rng.Dispose()
+    }
+    $jwtSecret = -join ($jwtBytes | ForEach-Object { $_.ToString("x2") })
+
     $backendEnv = @"
 MONGO_URL=mongodb://localhost:$MongoPort
 DB_NAME=pastasciutta_local
-JWT_SECRET=local-dev-only-change-in-production-0123456789abcdef
+JWT_SECRET=$jwtSecret
 APP_ENV=development
 ENABLE_API_DOCS=true
 UPLOADS_DIR=$Root\uploads
